@@ -1,0 +1,37 @@
+name: Daily DB backup
+# Logical dump of production (ADR-013), encrypted, kept 14 days as a workflow artifact.
+# Needs secrets: PROD_DATABASE_URL (session-pooler connection string), BACKUP_PASSPHRASE.
+on:
+  schedule:
+    - cron: "42 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -y -q postgresql-client-17
+      - name: Dump and encrypt
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$DATABASE_URL" && test -n "$PASSPHRASE" || { echo "backup secrets not set"; exit 1; }
+          STAMP=$(date -u +%Y%m%dT%H%MZ)
+          pg_dump "$DATABASE_URL" --format=custom --no-owner --no-privileges \
+            --schema=public --schema=auth --file="platemates-$STAMP.dump"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" \
+            --symmetric --cipher-algo AES256 "platemates-$STAMP.dump"
+          rm "platemates-$STAMP.dump"
+          ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: "*.dump.gpg"
+          retention-days: 14
+          if-no-files-found: error

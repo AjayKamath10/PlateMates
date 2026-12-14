@@ -18,3 +18,9 @@ Read before any work:
 
 ## Layout (created from R0)
 `/app` routes · `/components` · `/lib` (supabase, osm, import, validation) · `/config` · `/supabase/{migrations,tests}` · `/e2e` · `/docs`
+
+## Next.js note
+This project uses a Next.js version newer than most training data (v16: `middleware` is now `proxy.ts`, `cookies()`/`searchParams` are async). Read the relevant guide in `node_modules/next/dist/docs/` before using an API. See also `AGENTS.md`.
+
+## Commands
+`npm run dev|build|lint|typecheck|test|test:e2e|format` � `npm run db:start|db:reset|db:test|types:gen` (Docker needed for db:*).

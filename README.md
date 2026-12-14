@@ -4,7 +4,7 @@
 
 A mobile-first PWA where friends log restaurants, keep a to-try list, see everything on a map, and find what their friends recommend near them.
 
-**Status:** pre-build. Requirements and plan are done; implementation starts at Release 0.
+**Status:** Release 0 (walking skeleton) code complete; infrastructure wiring pending (see [setup checklist](docs/SETUP.md)).
 
 ## Stack
 Next.js (App Router, TypeScript strict) · Supabase (Postgres + PostGIS, Auth, Storage, RLS) · MapLibre + OpenFreeMap · Tailwind + shadcn/ui · TanStack Query · Vitest + Playwright · Sentry + Umami · Vercel
@@ -17,6 +17,7 @@ Next.js (App Router, TypeScript strict) · Supabase (Postgres + PostGIS, Auth, S
 | [Design docs](docs/design/README.md) | Living DD-01..DD-08 |
 | [ADRs](docs/adr/README.md) | Architecture decision records |
 | [Release log](docs/releases/README.md) | Evidence per release (DD-08) |
+| [Setup checklist](docs/SETUP.md) | Accounts, env vars and secrets to configure |
 | [CLAUDE.md](CLAUDE.md) | Standing rules for AI coding agents |
 
 ## Working agreement
@@ -26,4 +27,4 @@ Next.js (App Router, TypeScript strict) · Supabase (Postgres + PostGIS, Auth, S
 - Merge only when every exit criterion has evidence in the release log.
 
 ## Getting started
-Not yet applicable. Release 0 creates the app, Supabase projects and CI. Copy `.env.example` to `.env.local` when it does.
+Follow [docs/SETUP.md](docs/SETUP.md). Locally: `npm ci`, copy `.env.example` to `.env.local`, `npm run dev`.

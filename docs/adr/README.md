@@ -4,11 +4,11 @@ Copy `0000-template.md` to `ADR-NNN-title.md`. Write each before the release lis
 
 | ADR | Decision | Before | Status |
 |---|---|---|---|
-| 001 | Single Next.js app + Supabase, RLS as authorisation boundary | R0 | todo |
-| 002 | Domain-module structure & cross-module access rule | R0 | todo |
-| 005 | Migration policy (expand/contract, N/N-1, staging-first) | R0 | todo |
-| 006 | Env-var feature toggles & flag lifecycle | R0 | todo |
-| 013 | Free-tier backups (logical dumps, restore drill) | R0 | todo |
+| 001 | Single Next.js app + Supabase, RLS as authorisation boundary | R0 | accepted |
+| 002 | Domain-module structure & cross-module access rule | R0 | accepted |
+| 005 | Migration policy (expand/contract, N/N-1, staging-first) | R0 | accepted |
+| 006 | Env-var feature toggles & flag lifecycle | R0 | accepted |
+| 013 | Free-tier backups (logical dumps, restore drill) | R0 | accepted |
 | 004 | Map stack | R1 | todo |
 | 003 | Place-data providers, caching, ODbL | R2 | todo |
 | 011 | Postgres-backed rate limiting | R2 | todo |

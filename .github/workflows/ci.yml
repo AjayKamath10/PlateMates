@@ -4,25 +4,53 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # Placeholders: unit/build/smoke tests never reach a real backend.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+      CRON_SECRET: ci-secret
+      APP_ENV: local
+      SIGNUP_MODE: owner_only
     steps:
       - uses: actions/checkout@v4
-      - name: Detect app
-        id: app
-        run: echo "present=$([ -f package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
-        if: steps.app.outputs.present == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
-      - if: steps.app.outputs.present == 'true'
-        run: npm ci
-      - if: steps.app.outputs.present == 'true'
-        run: npm run lint --if-present
-      - if: steps.app.outputs.present == 'true'
-        run: npm run typecheck --if-present
-      - if: steps.app.outputs.present == 'true'
-        run: npm test --if-present
-      # Release 0 extends this: Supabase local + RLS tests, Playwright smoke.
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  database:
+    # Applies migrations to a throwaway local Supabase and runs the pgTAP / RLS tests.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx supabase start
+      - run: npx supabase db lint
+      - run: npx supabase test db
