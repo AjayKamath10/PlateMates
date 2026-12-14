@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js / build
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# env (never commit secrets; .env.example is the template)
+.env
+.env.*
+!.env.example
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+*.dump
+backups/
+
+# tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# service worker output (generated)
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+
+# logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.vercel
+.claude/settings.local.json
